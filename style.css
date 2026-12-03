@@ -1,0 +1,362 @@
+/* VECTOR CRM · Deal Sign — the Team West dashboard, the proposal as a light sheet and the signed deal, on clear glass over the office photo.
+   Everything is scoped to .vc; the reset only touches elements inside it. */
+.vc {
+  --ink: #EEF2F8; --ink-2: #C8D0DD; --ink-3: #B3BCCB; --line: rgba(205, 222, 255, .11);
+  --blue: #6CB6FF; --blue-soft: #A9D3FF; --green: #5BD69A; --green-ink: #062616; --green-soft: #9CEBC2; --amber: #F2B45C; --amber-soft: #FFD49A;
+  position: relative; width: 1440px; height: 900px; overflow: hidden; flex: none;
+  color: var(--ink); font-family: var(--font, Geist, system-ui, sans-serif); font-size: 14px; background: #080D16;
+  -webkit-font-smoothing: antialiased;
+}
+:where(.vc) :where(*) { box-sizing: border-box; }
+:where(.vc) :where(h1, p) { margin: 0; }
+:where(.vc) :where(button) { font: inherit; color: inherit; cursor: pointer; }
+:where(.vc) :where(a) { color: inherit; text-decoration: none; }
+.vc :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.vc-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.7) saturate(1.2) hue-rotate(-8deg); }
+/* the window light and the lit floor show through every pane; the tint only deepens behind the right columns so text keeps 4.5:1 */
+.vc-tint { position: absolute; inset: 0; background: radial-gradient(560px 440px at 100% 0%, rgba(8, 13, 22, .34), rgba(8, 13, 22, 0)), linear-gradient(90deg, rgba(8, 13, 22, .1) 0%, rgba(8, 13, 22, .16) 50%, rgba(8, 13, 22, .5) 80%, rgba(8, 13, 22, .56) 100%), linear-gradient(0deg, rgba(8, 13, 22, .3) 0%, rgba(8, 13, 22, 0) 45%); }
+/* clear glass: one blur on the shell, every pane inside is a lighter sheet with its own rim and top highlight */
+.vc-shell {
+  position: absolute; left: 20px; top: 20px; width: 1400px; height: 860px; display: flex; border-radius: 24px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 30%, rgba(255, 255, 255, 0) 58%), rgba(16, 23, 36, .20);
+  backdrop-filter: blur(16px) saturate(145%) brightness(1.05); -webkit-backdrop-filter: blur(16px) saturate(145%) brightness(1.05);
+  border: 1px solid rgba(225, 236, 255, .30);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .34), inset 1px 0 0 rgba(255, 255, 255, .10), inset 0 -1px 0 rgba(255, 255, 255, .05);
+}
+.vc-pane { position: relative; background: linear-gradient(160deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .03) 46%, rgba(255, 255, 255, .015)), rgba(12, 18, 30, .14); border: 1px solid rgba(225, 236, 255, .12); border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 10px 28px rgba(0, 0, 0, .14); }
+/* the cut edge of each sheet: bright where the window light hits the top-left, fading along the sides */
+.vc-pane::before, .vc-card::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .08) 35%, rgba(255, 255, 255, .04) 65%, rgba(190, 220, 255, .28));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+
+/* sidebar */
+/* the sidebar is the one frosted strip: it sits over the softbox, the brightest part of the room */
+.vc-side { width: 216px; flex: none; padding: 22px 14px 18px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); border-radius: 24px 0 0 24px; background: rgba(10, 15, 26, .3); }
+.vc-logo { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-size: 16px; }
+.vc-logo b { font-weight: 700; letter-spacing: .04em; }
+.vc-logo span { color: var(--ink-2); }
+.vc-team { display: flex; align-items: center; gap: 10px; padding: 8px; margin: 0 0 14px; border-radius: 12px; }
+.vc-stack { display: flex; }
+.vc-stack img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; display: block; margin-left: -7px; outline: 2px solid rgba(30, 40, 58, .9); }
+.vc-stack img:first-child { margin-left: 0; }
+.vc-t13 { font-size: 13px; font-weight: 600; }
+.vc-t11 { font-size: 11px; color: var(--ink-2); margin-top: 1px; }
+.vc-nav { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 10px; border-radius: 9px; color: #D0D7E2; font-weight: 500; }
+.vc-nav:hover { color: var(--ink); background: rgba(205, 222, 255, .07); }
+.vc-nav.is-on { background: rgba(108, 182, 255, .15); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(108, 182, 255, .36); }
+.vc-nav.is-on svg { stroke: var(--blue); }
+.vc-badge { margin-left: auto; font-size: 12px; color: #D0D7E2; background: rgba(205, 222, 255, .11); border-radius: 20px; padding: 1px 8px; }
+.vc-board-team { margin-top: auto; padding: 12px; }
+.vc-bt-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.vc-bt-top span:last-child { color: var(--ink-2); }
+.vc-mate { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 2px 8px; margin-top: 8px; font-size: 12px; }
+.vc-mate img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; display: block; grid-row: span 2; }
+.vc-mate b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.vc-mbar { grid-column: 2 / 4; display: flex; height: 5px; border-radius: 3px; background: rgba(205, 222, 255, .12); overflow: hidden; }
+.vc-mbar i { height: 100%; background: rgba(190, 208, 235, .6); }
+.vc-mbar i + i { background: var(--green); }
+.vc-me { margin-top: 14px; display: flex; align-items: center; gap: 10px; padding: 10px 8px 0; border-top: 1px solid var(--line); }
+.vc-av { border-radius: 50%; object-fit: cover; display: block; flex: none; width: 34px; height: 34px; outline: 1px solid rgba(255, 255, 255, .16); outline-offset: -1px; }
+.vc-ini { border-radius: 50%; flex: none; width: 24px; height: 24px; display: grid; place-items: center; font-weight: 600; font-size: 10px; color: var(--ink); background: rgba(12, 18, 30, .34); box-shadow: inset 0 0 0 1px rgba(225, 236, 255, .2); }
+
+/* main column */
+.vc-main { flex: 1; min-width: 0; padding: 24px 24px 22px; display: flex; flex-direction: column; gap: 16px; position: relative; }
+.vc-head { display: flex; align-items: center; gap: 12px; height: 56px; }
+.vc-h1 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
+.vc-sub { color: var(--ink-2); font-size: 13px; margin-top: 3px; }
+.vc-tools { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.vc-pill { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 11px; border: 1px solid rgba(225, 236, 255, .16); background: rgba(255, 255, 255, .07); font-weight: 500; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+.vc-pill.is-main { background: rgba(26, 80, 146, .9); border-color: rgba(140, 198, 255, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24); }
+.vc-ib { width: 38px; height: 38px; border-radius: 11px; border: 1px solid rgba(225, 236, 255, .16); background: rgba(255, 255, 255, .07); color: #BAC2D0; display: inline-grid; place-items: center; padding: 0; position: relative; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+.vc-ib:hover, .vc-pill:hover { border-color: rgba(225, 236, 255, .32); }
+.vc-dot { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+.vc-search { display: flex; align-items: center; gap: 8px; width: 220px; height: 38px; padding: 0 12px; border-radius: 11px; border: 1px solid rgba(225, 236, 255, .16); background: rgba(12, 18, 30, .3); color: var(--ink-2); font-size: 13px; }
+.vc-search kbd { margin-left: auto; font: inherit; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: rgba(205, 222, 255, .1); }
+.vc-kpi { padding: 14px 16px; }
+.vc-kl { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.vc-kv { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin-top: 6px; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.vc-ks { font-size: 12px; color: var(--ink-2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vc-tile { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: #0B1220; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45); }
+/* views inside one shell: the changes rise from the pinned point, a deal grows out of its row */
+.vc-main { padding: 0; }
+.vc-view { position: absolute; inset: 24px 24px 22px; display: flex; flex-direction: column; gap: 16px; opacity: 0; pointer-events: none; visibility: hidden; }
+.vc-view.is-on { opacity: 1; pointer-events: auto; visibility: visible; }
+.vc-view.is-on[data-enter="grow"] { animation: vc-grow .5s cubic-bezier(.2, .8, .2, 1) both; }
+.vc-view.is-on[data-enter="rise"] { animation: vc-rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+.vc-view.is-out { visibility: visible; animation: vc-out .32s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes vc-grow { from { opacity: 0; transform: scale(.22); } 18% { opacity: 1; } to { opacity: 1; transform: none; } }
+/* a new view comes in over the old one: the old view stays under it and goes only once it is covered */
+.vc-view.is-out[data-under] { animation: vc-out .2s cubic-bezier(.23, 1, .32, 1) .32s both; }
+@keyframes vc-rise { from { opacity: 0; transform: translateY(26px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes vc-out { to { opacity: 0; transform: scale(.97); } }
+.vc-chip { font-size: 12px; font-weight: 600; letter-spacing: 0; border-radius: 20px; padding: 2px 8px; color: var(--green-ink); background: var(--green); white-space: nowrap; }
+.vc-chip.is-down { color: #2A1704; background: var(--amber); }
+.vc-chip.is-in { color: #2A1704; background: var(--amber-soft); }
+.vc-mh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.vc-mt { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vc-mh .vc-sub { margin: 0; }
+.vc-rows { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.vc-lv { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vc-crumb { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); margin-bottom: 2px; }
+.vc-pill.is-ghost { height: 34px; background: rgba(12, 18, 30, .3); }
+.vc.is-instant *, .vc.is-instant *::before { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { .vc *, .vc *::before { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; animation-delay: 0s !important; } }
+
+/* next meeting in the sidebar */
+.vc-next { margin-top: auto; padding: 12px; margin-bottom: 10px; }
+.vc-next + .vc-board-team { margin-top: 0; }
+.vc-nx { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.vc-nx .vc-av { width: 30px; height: 30px; }
+
+/* deal head: the state chip next to the title — amber dot while waiting, green once signed */
+.vc-dh { display: flex; align-items: center; gap: 14px; }
+.vc-dh .vc-h1 { display: flex; align-items: center; gap: 12px; }
+.vc-tile.is-xl { width: 52px; height: 52px; border-radius: 14px; font-size: 17px; }
+.vc-tile.is-doc { background: #F4F1EA; }
+.vc-av.is-head { width: 52px; height: 52px; }
+.vc-state { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; letter-spacing: 0; padding: 4px 11px; border-radius: 20px; border: 1px solid rgba(242, 180, 92, .5); background: rgba(242, 180, 92, .12); color: var(--amber-soft); }
+.vc-state i { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+.vc-state.is-signed { border-color: var(--green); background: var(--green); color: var(--green-ink); }
+.vc-amount { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 4px 14px; border-radius: 11px; border: 1px solid rgba(225, 236, 255, .16); background: rgba(12, 18, 30, .3); }
+.vc-head .vc-search { width: 200px; }
+
+.vc-dcol { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+
+.vc-ds { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 20px; white-space: nowrap; color: var(--ink-2); background: rgba(205, 222, 255, .1); }
+.vc-ds.is-pending { color: #2A1704; background: var(--amber); }
+.vc-ds.is-ok { color: var(--green-ink); background: var(--green-soft); }
+
+/* the proposal: a light paper sheet inside the glass — the one bright object of the video */
+.vc-sheet { background: #F7F4EE; color: #18202E; border-radius: 6px; padding: 30px 38px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .5); font-size: 13px; }
+.vc-sh { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #DDD6C8; font-size: 12px; color: #5A6272; }
+.vc-sl { display: flex; align-items: center; gap: 7px; color: #18202E; }
+.vc-sl b { letter-spacing: .05em; font-size: 13px; }
+.vc-sheet h2 { margin: 18px 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.vc-sp { font-size: 12px; color: #5A6272; }
+.vc-st { margin-top: 16px; }
+.vc-st div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 90px; gap: 12px; padding: 9px 0; border-bottom: 1px solid #E5DFD3; font-variant-numeric: tabular-nums; }
+.vc-st b { font-weight: 600; }
+.vc-st span { color: #5A6272; }
+.vc-st em { font-style: normal; text-align: right; font-weight: 600; }
+.vc-st .is-total { border-bottom: 0; padding-top: 12px; }
+.vc-st .is-total em { font-size: 20px; }
+.vc-terms { margin: 10px 0 0; padding-left: 18px; color: #3B4352; line-height: 1.6; font-size: 12.5px; }
+.vc-sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 20px; }
+.vc-sg { border-top: 0; }
+.vc-sg > span { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #5A6272; }
+.vc-sg svg { display: block; width: 100%; height: 64px; border-bottom: 1.5px solid #18202E; }
+.vc-ink { fill: none; stroke: #1B3E7A; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 520; stroke-dashoffset: 520; }
+.vc-sg.is-signed .vc-ink { stroke-dashoffset: 0; }
+.vc-sg b { display: block; margin-top: 6px; font-size: 13px; }
+.vc-sg small { font-size: 12px; color: #5A6272; font-variant-numeric: tabular-nums; }
+.vc-sg:not(.is-signed):not(.is-ours) svg { background: rgba(242, 180, 92, .16); border-bottom-color: #C77A12; }
+
+/* proposal screen: pages, the sheet on the desk, signers and the file's activity */
+.vc-docv { flex: 1; min-height: 0; display: grid; grid-template-columns: 116px minmax(0, 1fr) 340px; gap: 18px; }
+.vc-pages { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.vc-pg { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--ink-2); }
+.vc-pg i { height: 120px; border-radius: 4px; background: rgba(247, 244, 238, .78); padding: 14px 10px; display: flex; flex-direction: column; gap: 7px; box-shadow: 0 6px 16px rgba(0, 0, 0, .3); }
+.vc-pg u { display: block; height: 4px; border-radius: 2px; background: rgba(24, 32, 46, .22); }
+.vc-pg u:nth-child(2n) { width: 70%; }
+.vc-pg.is-on i { background: #F7F4EE; outline: 2px solid var(--blue); outline-offset: 2px; }
+.vc-pg.is-on { color: var(--ink); }
+.vc-desk { min-height: 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 2px; }
+.vc-desk .vc-sheet { width: 100%; max-width: 620px; }
+.vc-signers { padding: 16px 18px; flex: none; }
+.vc-sr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.vc-sr b { display: block; font-size: 14px; font-weight: 600; }
+.vc-sr div span { display: block; font-size: 12px; color: var(--ink-2); }
+.vc-pill.is-wide { width: 100%; justify-content: center; margin-top: 14px; height: 44px; font-size: 15px; }
+.vc-pill:disabled { opacity: .55; cursor: default; }
+.vc-act { flex: 1; padding: 16px 18px; min-height: 0; background-color: rgba(10, 15, 26, .34); }
+.vc-ac { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.vc-ac:last-child { border-bottom: 0; }
+.vc-ac .vc-av, .vc-ac .vc-ini { width: 30px; height: 30px; font-size: 10px; }
+.vc-ac b { display: block; font-size: 13px; font-weight: 600; }
+.vc-ac span { font-size: 12px; color: var(--ink-2); }
+.vc-ac small { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; align-self: start; padding-top: 2px; }
+
+
+/* signing: the ink runs on the sheet; Sign is the one green button */
+.vc-ink.is-draw { animation: vc-ink 1s cubic-bezier(.45, .05, .35, 1) .1s both; }
+@keyframes vc-ink { from { stroke-dashoffset: 520; } to { stroke-dashoffset: 0; } }
+.vc-pill.is-sign { background: var(--green); color: var(--green-ink); border-color: var(--green); font-weight: 600; }
+.vc-pill.is-sign:disabled { opacity: 1; background: rgba(91, 214, 154, .16); color: var(--green-soft); border-color: rgba(91, 214, 154, .6); }
+
+/* dashboard: four numbers; revenue by month beside the proposals awaiting signature; the pipeline by stage beside the activity */
+.vc-dash { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: 104px 330px minmax(0, 1fr); gap: 14px; }
+.vc-dkpis { grid-column: 1 / 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.vc-kpi.is-changed { border-color: rgba(91, 214, 154, .55); }
+.vc-kpi.is-changed .vc-chip.is-down { color: var(--ink); background: rgba(205, 222, 255, .16); }
+.vc-kpi.is-fresh .vc-kv > span:first-child { animation: vc-num .4s cubic-bezier(.2, .8, .2, 1) .8s both; }
+.vc-kpi.is-fresh .vc-chip { animation: vc-pop .35s cubic-bezier(.2, .8, .2, 1) .85s both; }
+.vc-dkpis > .is-fresh:nth-child(2) .vc-kv > span:first-child, .vc-dkpis > .is-fresh:nth-child(2) .vc-chip { animation-delay: 1s; }
+/* Open pipeline only confirms the move: its chip fades in with Contracts, nothing travels */
+.vc-dkpis > .is-fresh:nth-child(3) .vc-kv > span:first-child { animation: none; }
+.vc-dkpis > .is-fresh:nth-child(3) .vc-chip { animation: vc-fade .3s ease-out 1s both; }
+@keyframes vc-fade { from { opacity: 0; } }
+@keyframes vc-num { from { opacity: .2; transform: translateY(10px); } }
+@keyframes vc-pop { from { opacity: 0; transform: scale(.92); } }
+
+.vc-chart { padding: 16px 20px 8px; display: flex; flex-direction: column; }
+.vc-bars { display: block; margin: 4px auto 0; overflow: visible; }
+.vc-grid { stroke: rgba(205, 222, 255, .1); }
+.vc-ax { fill: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.vc-ax.is-dec { fill: var(--ink); font-weight: 600; }
+.vc-bar { fill: rgba(190, 208, 235, .34); }
+.vc-bar.is-dec { fill: var(--blue); }
+.vc-bar.is-new { fill: var(--green); transform-box: fill-box; transform-origin: 50% 100%; }
+.vc-bv { fill: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vc-bv.is-new { fill: var(--green-soft); }
+.vc-bars.is-fresh .vc-bar.is-new { animation: vc-bar .6s cubic-bezier(.2, .8, .2, 1) .5s both; }
+.vc-bars.is-fresh .vc-bv { animation: vc-rise2 .4s cubic-bezier(.2, .8, .2, 1) .8s both; }
+@keyframes vc-bar { from { transform: scaleY(0); } }
+@keyframes vc-rise2 { from { opacity: 0; transform: translateY(14px); } }
+
+/* proposals awaiting signature: Alder Room is the amber one; once signed it turns green and leaves the list */
+.vc-wait { padding: 16px 16px 10px; display: flex; flex-direction: column; min-height: 0; }
+.vc-wrow { display: grid; grid-template-columns: 34px minmax(0, 1fr) 28px auto; align-items: center; gap: 12px; width: 100%; height: 64px; padding: 0 12px; border-radius: 12px; border: 1px solid transparent; background: none; text-align: left; overflow: hidden; }
+.vc-wrow + .vc-wrow { border-top-color: var(--line); border-radius: 0; }
+button.vc-wrow { cursor: pointer; }
+.vc-wrow.is-main { border: 1px solid rgba(242, 180, 92, .55); background: rgba(242, 180, 92, .1); border-radius: 12px; }
+button.vc-wrow { transition: transform .2s cubic-bezier(.23, 1, .32, 1), background-color .2s cubic-bezier(.23, 1, .32, 1), box-shadow .2s cubic-bezier(.23, 1, .32, 1); }
+button.vc-wrow:focus-visible { background: rgba(242, 180, 92, .2); }
+@media (hover: hover) and (pointer: fine) { button.vc-wrow:hover { background: rgba(242, 180, 92, .2); transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 24px rgba(0, 0, 0, .3), 0 0 0 1px rgba(242, 180, 92, .75); } }
+.vc-wn { min-width: 0; }
+.vc-wn b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vc-wn small { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.vc-wrow.is-main .vc-wn small { color: var(--amber-soft); }
+.vc-wrow .vc-av, .vc-wrow .vc-ini { width: 28px; height: 28px; font-size: 10px; }
+.vc-wa { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vc-wrow.is-gone { grid-template-columns: 34px minmax(0, 1fr) 28px auto auto; border: 1px solid rgba(91, 214, 154, .6); background: rgba(91, 214, 154, .14); border-radius: 12px; }
+.vc-wait.is-fresh .vc-wrow.is-gone { animation: vc-leave .35s cubic-bezier(.23, 1, .32, 1) .3s both; }
+.vc-wait:not(.is-fresh) .vc-wrow.is-gone { display: none; }
+@keyframes vc-leave { to { height: 0; opacity: 0; transform: translateX(40px); border-width: 0; } }
+.vc-wf { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 4px 4px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
+.vc-wait.is-fresh .vc-wf .is-new { animation: vc-fade .3s ease-out .7s both; }
+
+/* pipeline by stage: one bar per stage, the signed row in green */
+.vc-funnel { padding: 16px 20px; }
+.vc-fr { display: grid; grid-template-columns: 140px 28px minmax(0, 1fr) 76px; align-items: center; gap: 12px; height: 46px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.vc-fr:last-child { border-bottom: 0; }
+.vc-fr span { color: var(--ink-2); }
+.vc-fr b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.vc-fr em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.vc-fb { height: 10px; border-radius: 5px; background: rgba(205, 222, 255, .08); overflow: hidden; }
+.vc-fb i { display: block; height: 100%; border-radius: 5px; background: rgba(169, 211, 255, .7); }
+.vc-fr:nth-child(4) .vc-fb i { background: var(--amber); }
+.vc-fr.is-won .vc-fb i { background: var(--green); }
+.vc-fr.is-won span { color: var(--green-soft); }
+/* the funnel only agrees with the numbers above it: it is already in its new state, nothing moves */
+@keyframes vc-fill { from { transform: scaleX(0); } }
+
+/* activity: who did what; the new signature arrives on top in green */
+.vc-feed { padding: 16px 18px; min-height: 0; overflow: hidden; background-color: rgba(10, 15, 26, .34); }
+.vc-feed .vc-ac { padding: 8px 0; }
+.vc-ac.is-signed { margin: 0 -8px 2px; padding: 8px; border: 1px solid rgba(91, 214, 154, .6); border-radius: 12px; background: rgba(91, 214, 154, .12); }
+.vc-ac.is-signed > i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--green); }
+.vc-ac.is-signed b { color: var(--green-soft); }
+.vc-ac.is-signed small { color: var(--ink-2); }   /* the green tint lifts the backing: the time steps up a tone to keep 4.5:1 */
+.vc-ac.is-fresh { animation: vc-rise .45s cubic-bezier(.2, .8, .2, 1) 1.3s both; }
+
+/* under the sheet: what the signature changes on the dashboard, checked once it is done */
+.vc-desk { flex-direction: column; align-items: center; gap: 14px; }
+.vc-will { width: 100%; max-width: 620px; padding: 14px 18px 8px; }
+.vc-wl { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 34px; border-top: 1px solid var(--line); font-size: 13px; }
+.vc-wl i { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid rgba(205, 222, 255, .3); }
+.vc-wl span { color: var(--ink-2); }
+.vc-wl b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.vc-wl em { font-style: normal; color: var(--ink-3); margin: 0 8px; }
+.vc-will.is-done .vc-wl i { border-color: var(--green); background: var(--green); }
+.vc-will.is-done .vc-wl b { color: var(--green-soft); }
+
+/* stages: the green mark runs from Signature to Signed once the signature is saved */
+.vc-steps { display: flex; align-items: center; gap: 12px; height: 80px; flex: none; padding: 0 22px; }
+.vc-step { display: grid; grid-template-columns: 30px auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; }
+.vc-step i { grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 600; border: 1.5px solid rgba(205, 222, 255, .3); background: rgba(12, 18, 30, .3); }
+.vc-step b { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.vc-step span { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vc-step.is-done i { background: var(--blue-soft); border-color: var(--blue-soft); }
+.vc-step.is-now i { border-color: var(--amber); box-shadow: 0 0 0 4px rgba(242, 180, 92, .18); }
+.vc-step.is-signed.is-done i { background: var(--green); border-color: var(--green); }
+.vc-step.is-signed.is-done b { color: var(--green-soft); }
+.vc-step.is-last { opacity: .7; }
+.vc-line { flex: 1; height: 3px; border-radius: 2px; background: rgba(205, 222, 255, .14); overflow: hidden; }
+.vc-line u { display: block; height: 100%; width: 0; background: var(--blue-soft); transform-origin: left; }
+.vc-step.is-done + .vc-line:has(+ .is-done, + .is-now) u { width: 100%; }
+.vc-step.is-done + .vc-line:has(+ .is-signed.is-done) u { background: var(--green); }
+.vc-steps:has(.is-signed.is-done) .vc-step.is-last { opacity: 1; }
+.vc-steps.is-fresh .vc-line:has(+ .is-signed) u { animation: vc-fill .55s cubic-bezier(.3, .7, .2, 1) .45s both; }
+.vc-steps.is-fresh .vc-step.is-signed i { animation: vc-mark .4s cubic-bezier(.2, .9, .3, 1.5) .95s both; }
+@keyframes vc-mark { from { transform: scale(.7); background: rgba(12, 18, 30, .3); border-color: rgba(205, 222, 255, .3); } }
+
+/* deal page: contact and people, documents and the next task, the negotiation history */
+.vc-deal { flex: 1; min-height: 0; display: grid; grid-template-columns: 286px minmax(0, 1fr) 330px; gap: 14px; }
+.vc-dcol { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.vc-contact { padding: 18px; display: flex; flex-direction: column; align-items: flex-start; flex: none; }
+.vc-av.is-xl { width: 72px; height: 72px; margin-bottom: 10px; }
+.vc-cn2 { font-size: 20px; font-weight: 600; }
+.vc-line2 { display: flex; align-items: center; gap: 9px; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.vc-line2.is-next { color: var(--blue-soft); }
+.vc-floor { width: 100%; height: 96px; object-fit: cover; border-radius: 10px; margin-top: 14px; display: block; }
+.vc-people { flex: 1; padding: 14px 16px; min-height: 0; }
+.vc-pp { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 0; }
+.vc-pp .vc-av, .vc-pp .vc-ini { width: 32px; height: 32px; font-size: 11px; }
+.vc-pp b { display: block; font-size: 13px; font-weight: 600; }
+.vc-pp div span { display: block; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vc-docs { flex: none; padding: 16px 18px; display: flex; flex-direction: column; min-height: 0; }
+.vc-drow { display: grid; grid-template-columns: 36px minmax(0, 1fr) 26px auto; align-items: center; gap: 12px; width: 100%; height: 56px; padding: 0 10px; border-radius: 12px; border: 1px solid transparent; background: none; text-align: left; }
+.vc-drow + .vc-drow, .vc-open + .vc-drow { border-top-color: var(--line); border-radius: 0; }
+button.vc-drow { cursor: pointer; }
+.vc-drow.is-main { border: 1px solid rgba(242, 180, 92, .45); background: rgba(242, 180, 92, .08); border-radius: 12px; }
+button.vc-drow:hover, button.vc-drow:focus-visible { background: rgba(242, 180, 92, .14); }
+.vc-drow.is-signed { border-color: rgba(91, 214, 154, .6); background: rgba(91, 214, 154, .1); border-radius: 12px 12px 0 0; }
+.vc-dic { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: #F4F1EA; color: #18202E; }
+.vc-dn { min-width: 0; }
+.vc-dn b { display: block; font-size: 14px; font-weight: 600; }
+.vc-dn small { display: block; font-size: 12px; color: var(--ink-2); }
+.vc-drow .vc-av, .vc-drow .vc-ini { width: 26px; height: 26px; font-size: 10px; }
+.vc-drow.is-signed .vc-ds { background: var(--green); }
+/* the signed proposal stays open under its row: the light sheet, cut to its signature page */
+.vc-open { height: 196px; overflow: hidden; border: 1px solid rgba(91, 214, 154, .6); border-top: 0; border-radius: 0 0 12px 12px; padding: 10px 12px 0; background: rgba(91, 214, 154, .06); }
+.vc-open.is-fresh { animation: vc-unfold .6s cubic-bezier(.2, .8, .2, 1) .55s both; }
+@keyframes vc-unfold { from { height: 0; padding-top: 0; } }
+.vc-task { flex: none; padding: 14px 16px; display: grid; grid-template-columns: 24px minmax(0, 1fr) 28px; align-items: center; gap: 4px 12px; }
+.vc-box { width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid rgba(205, 222, 255, .4); display: grid; place-items: center; }
+.vc-box.is-done { background: var(--green); border-color: var(--green); }
+.vc-task b { display: block; font-size: 14px; font-weight: 600; }
+.vc-task b.is-done { color: var(--ink-2); text-decoration: line-through; text-decoration-color: rgba(205, 222, 255, .5); }
+.vc-task div > span { font-size: 12px; color: var(--amber-soft); }
+.vc-task .vc-av { width: 28px; height: 28px; }
+.vc-then { grid-column: 2 / 4; display: flex; gap: 8px; align-items: baseline; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--line); font-size: 13px; }
+.vc-then span { font-size: 12px; color: var(--ink-2); }
+.vc-then b { font-size: 13px; font-weight: 600; }
+.vc-task:has(.vc-then) div > span { color: var(--green-soft); }
+/* history is read word for word: a denser sheet keeps it at 4.5:1 over the window light */
+.vc-hist { padding: 16px 18px; min-height: 0; background-color: rgba(10, 15, 26, .34); overflow: hidden; }
+.vc-ev { display: grid; grid-template-columns: 18px 46px minmax(0, 1fr); gap: 4px 8px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.vc-ev:last-child { border-bottom: 0; }
+.vc-ev i { width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; background: rgba(169, 211, 255, .8); display: grid; place-items: center; }
+.vc-ev > span { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 12px; padding-top: 1px; }
+.vc-ev b { display: block; font-weight: 600; }
+.vc-ev small { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.vc-ev q { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: #DCE2EC; quotes: "“" "”"; }
+.vc-ev.is-signed { margin: 0 -10px; padding: 10px; border: 1px solid rgba(91, 214, 154, .6); border-radius: 12px; background: rgba(91, 214, 154, .12); }
+.vc-ev.is-signed i { width: 16px; height: 16px; margin-top: 1px; background: var(--green); }
+.vc-ev.is-signed b { color: var(--green-soft); }
+.vc-ev.is-fresh { animation: vc-rise .45s cubic-bezier(.2, .8, .2, 1) 1.1s both; }
+
+
+/* the mini sheet in Documents shows only the signature page, scaled down */
+.vc-sheet.is-mini { width: 640px; transform: scale(.68); transform-origin: 0 0; margin-bottom: -300px; padding: 22px 30px; }
+.vc-sheet.is-mini .vc-sh, .vc-sheet.is-mini .vc-sp, .vc-sheet.is-mini .vc-terms { display: none; }
+.vc-sheet.is-mini h2 { margin-top: 0; font-size: 20px; }
+.vc-sheet.is-mini .vc-st div:not(.is-total) { display: none; }
+.vc-sheet.is-mini .vc-sigs { margin-top: 8px; }
+
+/* in-person signing: the screen is handed to the client, her portrait on the button */
+.vc-mode { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 10px; border-radius: 10px; font-size: 12px; color: var(--amber-soft); background: rgba(242, 180, 92, .1); border: 1px solid rgba(242, 180, 92, .35); }
+.vc-signers:has([data-sign]:disabled) .vc-mode { display: none; }
+.vc-av.is-btn { width: 26px; height: 26px; outline-color: rgba(6, 38, 22, .35); }

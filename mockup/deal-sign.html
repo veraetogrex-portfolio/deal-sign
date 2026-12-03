@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T52 Deal Sign — Nia signs Proposal #024 on Maya's screen</title>
+<link rel="stylesheet" href="_shared/nocturne.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* the whole CRM screen from ../, in Nocturne type; no grid on the app screen */
+  #stage{background:#080D16}
+  #stage .vc{position:absolute;left:0;top:0;--font:var(--f-text)}
+  body.autoplay #stage :focus-visible{outline:none}
+  body.autoplay #li-cursor{transition:none}   /* visible from frame one, no fade at the loop seam */
+  #li-cursor svg{transform:scale(1.5);transform-origin:4px 3px}   /* the hand stays readable in a phone-sized reel */
+  #li-cursor.down svg{transform:scale(1.3)}
+  .li-ripple{display:none}   /* ui-demo §3.4: the response lives in the UI, no ring on the cursor */
+  /* the row under the hand lifts before the click (the reel's runner hovers with .li-hover, not :hover) */
+  #stage button.vc-wrow.li-hover{background:rgba(242,180,92,.2);transform:translateY(-3px) scale(1.02);box-shadow:0 10px 24px rgba(0,0,0,.3),0 0 0 1px rgba(242,180,92,.75)}
+</style>
+</head>
+<body>
+<div id="stage" data-title="T52 Deal Sign" data-url="veraetogrex-portfolio.github.io/deal-sign">
+  <section class="vc" aria-label="VECTOR CRM" data-assets="../assets/"></section>
+</div>
+<script src="_shared/stage.js"></script>
+<script src="../script.js"></script>
+<script>
+const app = document.querySelector('.vc').dealSign;
+const at = (sel, dx = 0, dy = 0) => { const r = Stage.rect(document.querySelector(sel)); return [r.cx + dx, r.cy + dy]; };
+// one act through three screens, one gesture each (choreography: brief-proto.md). Camera keys live in _reels/T52/reel.json.
+// 0–1.2 s one slow push to Awaiting signature while the hand arrives; the row lifts under it by ~0.9 s, click at 1.2 s;
+// Sign as Nia Vale at 3.0 s (the deal opens by itself 1.3 s later); Back to dashboard at 5.9 s; the pull-out carries the result to 9 s.
+Stage.init({
+  reset: () => app.reset(),
+  cursorStart: [1250, 560],   // in Awaiting signature, below the amber row
+  async demo(s) {
+    const t0 = performance.now();
+    await s.move(at('[data-doc]', -40, 4), 900);        // a calm approach; the hover lift is the first change on screen
+    await s.until(t0, 1200);
+    await s.click(null, { hold: 70 });                   // the sheet grows out of the row
+    await s.move([930, 420], 800);                       // the hand follows the growth over the total
+    await s.until(t0, 2350);
+    await s.move(at('[data-sign]', -60, 0), 550);
+    await s.until(t0, 3000);
+    await s.click(null, { hold: 70 });                   // Nia's ink runs; the deal opens 1.3 s later
+    await s.move([1180, 560], 900);                      // the hand steps off the signature line
+    await s.until(t0, 4500);
+    await s.move(at('[data-deal-view] .vc-pill[data-to-dash]', -40, 0), 1100);
+    await s.until(t0, 5900);
+    await s.click(null, { hold: 70 });                   // the dashboard rises with the new numbers
+    await s.move([700, 720], 1600);                      // the hand leaves the numbers
+    await s.until(t0, 9100);
+  },
+});
+</script>
+</body>
+</html>
